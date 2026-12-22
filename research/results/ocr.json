@@ -1,0 +1,166 @@
+{
+  "kind": "ocr",
+  "dataset": "synthetic-ocr-v1",
+  "dataset_size": 6,
+  "seed": 2616,
+  "version": "1.0",
+  "software_version": "0.1.0",
+  "configuration": {
+    "id": 1,
+    "min_days": 14,
+    "transit_days": 2,
+    "critical_days": 7,
+    "soon_days": 30,
+    "monitor_days": 90,
+    "require_seal": true,
+    "clock": "2026-01-15",
+    "tesseract": "5.5.3.20260724",
+    "opencv": "4.13.0",
+    "language": "eng",
+    "page_segmentation_mode": 6
+  },
+  "started_at": "2026-12-16T13:48:02.186517+00:00",
+  "ended_at": "2026-12-16T13:48:04.702462+00:00",
+  "limitations": "Generated English label images with explicit ground truth. Review remains mandatory for every critical field.",
+  "metrics": {
+    "name_exact_count": 6,
+    "batch_exact_count": 6,
+    "expiry_exact_count": 6,
+    "name_exact_pct": 100.0,
+    "batch_exact_pct": 100.0,
+    "expiry_exact_pct": 100.0,
+    "parser_accuracy_pct": 100.0,
+    "corrections_pct": 16.67,
+    "cer": 0.0,
+    "wer": 0.0,
+    "mean_ms": 400.18
+  },
+  "raw": [
+    {
+      "file": "label-01.png",
+      "expected": {
+        "name": "Aster Demo",
+        "batch": "AT2601",
+        "expiry": "2027-06-30"
+      },
+      "observed": {
+        "name": "Aster Demo",
+        "batch": "AT2601",
+        "expiry": "2027-06-30"
+      },
+      "raw": "MEDICINE: Aster Demo\nBATCH: AT2601\nMFG: 2026-01-15\nEXP: 2027-06-30\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "2027-06-30",
+      "printed_matches": true,
+      "correction_required": false,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 602.42,
+      "parser_correct": true
+    },
+    {
+      "file": "label-02.png",
+      "expected": {
+        "name": "Luma Demo",
+        "batch": "LM2602",
+        "expiry": "2027-07-31"
+      },
+      "observed": {
+        "name": "Luma Demo",
+        "batch": "LM2602",
+        "expiry": "2027-07-31"
+      },
+      "raw": "MEDICINE: Luma Demo\nBATCH: LM2602\nMFG: 2026-01-15\nEXP: JUL 2027\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "JUL 2027",
+      "printed_matches": true,
+      "correction_required": false,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 455.93,
+      "parser_correct": true
+    },
+    {
+      "file": "label-03.png",
+      "expected": {
+        "name": "Cedar Demo",
+        "batch": "CD2603",
+        "expiry": "2027-08-31"
+      },
+      "observed": {
+        "name": "Cedar Demo",
+        "batch": "CD2603",
+        "expiry": "2027-08-31"
+      },
+      "raw": "MEDICINE: Cedar Demo\nBATCH: CD2603\nMFG: 2026-01-15\nEXP: 08/27\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "08/27",
+      "printed_matches": true,
+      "correction_required": false,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 463.33,
+      "parser_correct": true
+    },
+    {
+      "file": "label-04.png",
+      "expected": {
+        "name": "Harbor Demo",
+        "batch": "HB2604",
+        "expiry": "2027-09-28"
+      },
+      "observed": {
+        "name": "Harbor Demo",
+        "batch": "HB2604",
+        "expiry": "2027-09-28"
+      },
+      "raw": "MEDICINE: Harbor Demo\nBATCH: HB2604\nMFG: 2026-01-15\nEXP: 28/09/2027\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "28/09/2027",
+      "printed_matches": true,
+      "correction_required": false,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 299.29,
+      "parser_correct": true
+    },
+    {
+      "file": "label-05.png",
+      "expected": {
+        "name": "Juniper Demo",
+        "batch": "JN2605",
+        "expiry": null
+      },
+      "observed": {
+        "name": "Juniper Demo",
+        "batch": "JN2605",
+        "expiry": null
+      },
+      "raw": "MEDICINE: Juniper Demo\nBATCH: JN2605\nMFG: 2026-01-15\nEXP: 03/04/2027\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "03/04/2027",
+      "printed_matches": true,
+      "correction_required": true,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 282.3,
+      "parser_correct": true
+    },
+    {
+      "file": "label-06.png",
+      "expected": {
+        "name": "Vale Demo",
+        "batch": "VL2606",
+        "expiry": "2027-10-31"
+      },
+      "observed": {
+        "name": "Vale Demo",
+        "batch": "VL2606",
+        "expiry": "2027-10-31"
+      },
+      "raw": "MEDICINE: Vale Demo\nBATCH: VL2606\nMFG: 2026-01-15\nEXP: 2027-10-31\nMANUFACTURER: Fictional Lab",
+      "parsed_printed": "2027-10-31",
+      "printed_matches": true,
+      "correction_required": false,
+      "cer": 0.0,
+      "wer": 0.0,
+      "milliseconds": 297.79,
+      "parser_correct": true
+    }
+  ]
+}

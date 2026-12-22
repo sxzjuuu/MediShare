@@ -1,0 +1,50 @@
+[
+  {
+    "file": "label-01.png",
+    "name": "Aster Demo",
+    "batch": "AT2601",
+    "expiry": "2027-06-30",
+    "printed": "2027-06-30",
+    "text": "MEDICINE: Aster Demo\nBATCH: AT2601\nMFG: 2026-01-15\nEXP: 2027-06-30\nMANUFACTURER: Fictional Lab"
+  },
+  {
+    "file": "label-02.png",
+    "name": "Luma Demo",
+    "batch": "LM2602",
+    "expiry": "2027-07-31",
+    "printed": "JUL 2027",
+    "text": "MEDICINE: Luma Demo\nBATCH: LM2602\nMFG: 2026-01-15\nEXP: JUL 2027\nMANUFACTURER: Fictional Lab"
+  },
+  {
+    "file": "label-03.png",
+    "name": "Cedar Demo",
+    "batch": "CD2603",
+    "expiry": "2027-08-31",
+    "printed": "08/27",
+    "text": "MEDICINE: Cedar Demo\nBATCH: CD2603\nMFG: 2026-01-15\nEXP: 08/27\nMANUFACTURER: Fictional Lab"
+  },
+  {
+    "file": "label-04.png",
+    "name": "Harbor Demo",
+    "batch": "HB2604",
+    "expiry": "2027-09-28",
+    "printed": "28/09/2027",
+    "text": "MEDICINE: Harbor Demo\nBATCH: HB2604\nMFG: 2026-01-15\nEXP: 28/09/2027\nMANUFACTURER: Fictional Lab"
+  },
+  {
+    "file": "label-05.png",
+    "name": "Juniper Demo",
+    "batch": "JN2605",
+    "expiry": null,
+    "printed": "03/04/2027",
+    "text": "MEDICINE: Juniper Demo\nBATCH: JN2605\nMFG: 2026-01-15\nEXP: 03/04/2027\nMANUFACTURER: Fictional Lab"
+  },
+  {
+    "file": "label-06.png",
+    "name": "Vale Demo",
+    "batch": "VL2606",
+    "expiry": "2027-10-31",
+    "printed": "2027-10-31",
+    "text": "MEDICINE: Vale Demo\nBATCH: VL2606\nMFG: 2026-01-15\nEXP: 2027-10-31\nMANUFACTURER: Fictional Lab"
+  }
+]

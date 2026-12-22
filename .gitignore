@@ -1,0 +1,12 @@
+.venv/
+.tooling/
+node_modules/
+__pycache__/
+.pytest_cache/
+dist/
+.env
+storage/
+*.db*
+playwright-report/
+test-results/
+review/screenshots/

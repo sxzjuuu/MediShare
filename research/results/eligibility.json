@@ -1,0 +1,132 @@
+{
+  "kind": "eligibility",
+  "dataset": "synthetic-eligibility-v1",
+  "dataset_size": 14,
+  "seed": 2616,
+  "version": "1.0",
+  "software_version": "0.1.0",
+  "configuration": {
+    "id": 1,
+    "min_days": 14,
+    "transit_days": 2,
+    "critical_days": 7,
+    "soon_days": 30,
+    "monitor_days": 90,
+    "require_seal": true,
+    "clock": "2026-01-15"
+  },
+  "started_at": "2026-12-16T14:04:29.709956+00:00",
+  "ended_at": "2026-12-16T14:04:29.709956+00:00",
+  "limitations": "Manually specified synthetic boundary cases. Gate blocks measure rule output, while transactional attempts are covered by integration tests.",
+  "metrics": {
+    "correct": 14,
+    "accuracy_pct": 100.0,
+    "false_pass": 0,
+    "false_fail": 0,
+    "incorrect_hold": 0,
+    "ineligible_gate_blocks": 11,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "raw": [
+    {
+      "scenario": "verified",
+      "expected": "PASS",
+      "actual": "PASS",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "expired",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "EXPIRED",
+      "actual_band": "EXPIRED"
+    },
+    {
+      "scenario": "missing expiry",
+      "expected": "UNKNOWN_HOLD",
+      "actual": "UNKNOWN_HOLD",
+      "expected_band": "UNKNOWN",
+      "actual_band": "UNKNOWN"
+    },
+    {
+      "scenario": "ambiguous",
+      "expected": "UNKNOWN_HOLD",
+      "actual": "UNKNOWN_HOLD",
+      "expected_band": "UNKNOWN",
+      "actual_band": "UNKNOWN"
+    },
+    {
+      "scenario": "unverified storage",
+      "expected": "UNKNOWN_HOLD",
+      "actual": "UNKNOWN_HOLD",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "damaged",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "unknown recall",
+      "expected": "UNKNOWN_HOLD",
+      "actual": "UNKNOWN_HOLD",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "recalled",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "unverified donor",
+      "expected": "UNKNOWN_HOLD",
+      "actual": "UNKNOWN_HOLD",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    },
+    {
+      "scenario": "near expiry",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "EXPIRING_SOON",
+      "actual_band": "EXPIRING_SOON"
+    },
+    {
+      "scenario": "expires today",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "CRITICAL",
+      "actual_band": "CRITICAL"
+    },
+    {
+      "scenario": "exact minimum",
+      "expected": "PASS",
+      "actual": "PASS",
+      "expected_band": "EXPIRING_SOON",
+      "actual_band": "EXPIRING_SOON"
+    },
+    {
+      "scenario": "healthy",
+      "expected": "PASS",
+      "actual": "PASS",
+      "expected_band": "HEALTHY",
+      "actual_band": "HEALTHY"
+    },
+    {
+      "scenario": "explicit failure with missing evidence",
+      "expected": "FAIL",
+      "actual": "FAIL",
+      "expected_band": "MONITOR",
+      "actual_band": "MONITOR"
+    }
+  ]
+}

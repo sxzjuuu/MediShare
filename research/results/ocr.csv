@@ -1,0 +1,31 @@
+file,expected,observed,raw,parsed_printed,printed_matches,correction_required,cer,wer,milliseconds,parser_correct
+label-01.png,"{""name"": ""Aster Demo"", ""batch"": ""AT2601"", ""expiry"": ""2027-06-30""}","{""name"": ""Aster Demo"", ""batch"": ""AT2601"", ""expiry"": ""2027-06-30""}","MEDICINE: Aster Demo
+BATCH: AT2601
+MFG: 2026-01-15
+EXP: 2027-06-30
+MANUFACTURER: Fictional Lab",2027-06-30,True,False,0.0,0.0,602.42,True
+label-02.png,"{""name"": ""Luma Demo"", ""batch"": ""LM2602"", ""expiry"": ""2027-07-31""}","{""name"": ""Luma Demo"", ""batch"": ""LM2602"", ""expiry"": ""2027-07-31""}","MEDICINE: Luma Demo
+BATCH: LM2602
+MFG: 2026-01-15
+EXP: JUL 2027
+MANUFACTURER: Fictional Lab",JUL 2027,True,False,0.0,0.0,455.93,True
+label-03.png,"{""name"": ""Cedar Demo"", ""batch"": ""CD2603"", ""expiry"": ""2027-08-31""}","{""name"": ""Cedar Demo"", ""batch"": ""CD2603"", ""expiry"": ""2027-08-31""}","MEDICINE: Cedar Demo
+BATCH: CD2603
+MFG: 2026-01-15
+EXP: 08/27
+MANUFACTURER: Fictional Lab",08/27,True,False,0.0,0.0,463.33,True
+label-04.png,"{""name"": ""Harbor Demo"", ""batch"": ""HB2604"", ""expiry"": ""2027-09-28""}","{""name"": ""Harbor Demo"", ""batch"": ""HB2604"", ""expiry"": ""2027-09-28""}","MEDICINE: Harbor Demo
+BATCH: HB2604
+MFG: 2026-01-15
+EXP: 28/09/2027
+MANUFACTURER: Fictional Lab",28/09/2027,True,False,0.0,0.0,299.29,True
+label-05.png,"{""name"": ""Juniper Demo"", ""batch"": ""JN2605"", ""expiry"": null}","{""name"": ""Juniper Demo"", ""batch"": ""JN2605"", ""expiry"": null}","MEDICINE: Juniper Demo
+BATCH: JN2605
+MFG: 2026-01-15
+EXP: 03/04/2027
+MANUFACTURER: Fictional Lab",03/04/2027,True,True,0.0,0.0,282.3,True
+label-06.png,"{""name"": ""Vale Demo"", ""batch"": ""VL2606"", ""expiry"": ""2027-10-31""}","{""name"": ""Vale Demo"", ""batch"": ""VL2606"", ""expiry"": ""2027-10-31""}","MEDICINE: Vale Demo
+BATCH: VL2606
+MFG: 2026-01-15
+EXP: 2027-10-31
+MANUFACTURER: Fictional Lab",2027-10-31,True,False,0.0,0.0,297.79,True

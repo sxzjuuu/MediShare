@@ -1,0 +1,716 @@
+{
+  "kind": "audit",
+  "dataset": "synthetic-audit-v1",
+  "dataset_size": 500,
+  "seed": 2616,
+  "version": "1.0",
+  "software_version": "0.1.0",
+  "configuration": {
+    "id": 1,
+    "min_days": 14,
+    "transit_days": 2,
+    "critical_days": 7,
+    "soon_days": 30,
+    "monitor_days": 90,
+    "require_seal": true,
+    "clock": "2026-01-15"
+  },
+  "started_at": "2026-12-16T13:46:53.523458+00:00",
+  "ended_at": "2026-12-16T13:46:55.258094+00:00",
+  "limitations": "Hash and plain append timings use isolated in-memory records. API timings cover serial, in-process liveness requests through ASGI without network or database latency.",
+  "metrics": {
+    "events": 500,
+    "verified": true,
+    "tamper_detection_pct": 100.0,
+    "hash_append_total_ms": 17.6744,
+    "plain_append_total_ms": 0.2839,
+    "verify_ms": 11.88,
+    "api_samples": 100,
+    "api_median_ms": 8.3003,
+    "api_p95_ms": 11.3904,
+    "api_requests_per_second": 119.76,
+    "api_failure_pct": 0
+  },
+  "raw": [
+    {
+      "sequence": 1,
+      "detected": true
+    },
+    {
+      "sequence": 26,
+      "detected": true
+    },
+    {
+      "sequence": 51,
+      "detected": true
+    },
+    {
+      "sequence": 76,
+      "detected": true
+    },
+    {
+      "sequence": 101,
+      "detected": true
+    },
+    {
+      "sequence": 126,
+      "detected": true
+    },
+    {
+      "sequence": 151,
+      "detected": true
+    },
+    {
+      "sequence": 176,
+      "detected": true
+    },
+    {
+      "sequence": 201,
+      "detected": true
+    },
+    {
+      "sequence": 226,
+      "detected": true
+    },
+    {
+      "sequence": 251,
+      "detected": true
+    },
+    {
+      "sequence": 276,
+      "detected": true
+    },
+    {
+      "sequence": 301,
+      "detected": true
+    },
+    {
+      "sequence": 326,
+      "detected": true
+    },
+    {
+      "sequence": 351,
+      "detected": true
+    },
+    {
+      "sequence": 376,
+      "detected": true
+    },
+    {
+      "sequence": 401,
+      "detected": true
+    },
+    {
+      "sequence": 426,
+      "detected": true
+    },
+    {
+      "sequence": 451,
+      "detected": true
+    },
+    {
+      "sequence": 476,
+      "detected": true
+    },
+    {
+      "sample": 1,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.7784
+    },
+    {
+      "sample": 2,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.2729
+    },
+    {
+      "sample": 3,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.9358
+    },
+    {
+      "sample": 4,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.6461
+    },
+    {
+      "sample": 5,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.5283
+    },
+    {
+      "sample": 6,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.9298
+    },
+    {
+      "sample": 7,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.4115
+    },
+    {
+      "sample": 8,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.1848
+    },
+    {
+      "sample": 9,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.6784
+    },
+    {
+      "sample": 10,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.4629
+    },
+    {
+      "sample": 11,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.3344
+    },
+    {
+      "sample": 12,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.8311
+    },
+    {
+      "sample": 13,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.7283
+    },
+    {
+      "sample": 14,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.7458
+    },
+    {
+      "sample": 15,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.2863
+    },
+    {
+      "sample": 16,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.8036
+    },
+    {
+      "sample": 17,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.4975
+    },
+    {
+      "sample": 18,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.3331
+    },
+    {
+      "sample": 19,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.5127
+    },
+    {
+      "sample": 20,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.6855
+    },
+    {
+      "sample": 21,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.9856
+    },
+    {
+      "sample": 22,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.2662
+    },
+    {
+      "sample": 23,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 10.2991
+    },
+    {
+      "sample": 24,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 10.0476
+    },
+    {
+      "sample": 25,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.6587
+    },
+    {
+      "sample": 26,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.8876
+    },
+    {
+      "sample": 27,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.1305
+    },
+    {
+      "sample": 28,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.7873
+    },
+    {
+      "sample": 29,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.5146
+    },
+    {
+      "sample": 30,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.2821
+    },
+    {
+      "sample": 31,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.4543
+    },
+    {
+      "sample": 32,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3097
+    },
+    {
+      "sample": 33,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.5646
+    },
+    {
+      "sample": 34,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.4706
+    },
+    {
+      "sample": 35,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3049
+    },
+    {
+      "sample": 36,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.8243
+    },
+    {
+      "sample": 37,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.0027
+    },
+    {
+      "sample": 38,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3721
+    },
+    {
+      "sample": 39,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.6849
+    },
+    {
+      "sample": 40,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.3622
+    },
+    {
+      "sample": 41,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.4595
+    },
+    {
+      "sample": 42,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.1237
+    },
+    {
+      "sample": 43,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.5515
+    },
+    {
+      "sample": 44,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 3.5485
+    },
+    {
+      "sample": 45,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 3.9102
+    },
+    {
+      "sample": 46,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 4.1162
+    },
+    {
+      "sample": 47,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.1806
+    },
+    {
+      "sample": 48,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 4.5514
+    },
+    {
+      "sample": 49,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 4.3484
+    },
+    {
+      "sample": 50,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.8376
+    },
+    {
+      "sample": 51,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.2584
+    },
+    {
+      "sample": 52,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.1614
+    },
+    {
+      "sample": 53,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.8403
+    },
+    {
+      "sample": 54,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.2802
+    },
+    {
+      "sample": 55,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.6518
+    },
+    {
+      "sample": 56,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.5076
+    },
+    {
+      "sample": 57,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.1972
+    },
+    {
+      "sample": 58,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.0351
+    },
+    {
+      "sample": 59,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.7766
+    },
+    {
+      "sample": 60,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 12.1142
+    },
+    {
+      "sample": 61,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 11.3997
+    },
+    {
+      "sample": 62,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.6271
+    },
+    {
+      "sample": 63,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.5395
+    },
+    {
+      "sample": 64,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.5451
+    },
+    {
+      "sample": 65,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.8328
+    },
+    {
+      "sample": 66,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.362
+    },
+    {
+      "sample": 67,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 5.589
+    },
+    {
+      "sample": 68,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.2612
+    },
+    {
+      "sample": 69,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.9451
+    },
+    {
+      "sample": 70,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.0244
+    },
+    {
+      "sample": 71,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3559
+    },
+    {
+      "sample": 72,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.0964
+    },
+    {
+      "sample": 73,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3939
+    },
+    {
+      "sample": 74,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.7679
+    },
+    {
+      "sample": 75,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.9342
+    },
+    {
+      "sample": 76,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.6536
+    },
+    {
+      "sample": 77,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.996
+    },
+    {
+      "sample": 78,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.7248
+    },
+    {
+      "sample": 79,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 11.074
+    },
+    {
+      "sample": 80,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.0505
+    },
+    {
+      "sample": 81,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 16.806
+    },
+    {
+      "sample": 82,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.7669
+    },
+    {
+      "sample": 83,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.9587
+    },
+    {
+      "sample": 84,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.3729
+    },
+    {
+      "sample": 85,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.6713
+    },
+    {
+      "sample": 86,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.5616
+    },
+    {
+      "sample": 87,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 11.3904
+    },
+    {
+      "sample": 88,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.6571
+    },
+    {
+      "sample": 89,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 10.0588
+    },
+    {
+      "sample": 90,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.0137
+    },
+    {
+      "sample": 91,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 11.3508
+    },
+    {
+      "sample": 92,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.6602
+    },
+    {
+      "sample": 93,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 9.3445
+    },
+    {
+      "sample": 94,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 11.3635
+    },
+    {
+      "sample": 95,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 14.4654
+    },
+    {
+      "sample": 96,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.572
+    },
+    {
+      "sample": 97,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 7.9252
+    },
+    {
+      "sample": 98,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 12.1273
+    },
+    {
+      "sample": 99,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 8.7697
+    },
+    {
+      "sample": 100,
+      "endpoint": "/health",
+      "status": 200,
+      "api_ms": 6.9187
+    }
+  ]
+}
