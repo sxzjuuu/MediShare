@@ -251,6 +251,12 @@ test('visual review of the role workspaces, interaction states and responsive ro
     await capture(admin,'Admin','expiry-calendar')
 
     await go(admin,'/inventory')
+    await Promise.all([
+      admin.waitForResponse(response => response.url().includes('/api/v1/medicines?') && response.url().includes('sort=expiry') && response.ok()),
+      admin.getByRole('button',{name:'Expiry',exact:true}).click(),
+    ])
+    await expect(admin.getByRole('columnheader',{name:'Expiry',exact:true})).toHaveAttribute('aria-sort','ascending')
+    await expect(admin.getByRole('combobox',{name:'Sort inventory'})).toHaveValue('expiry')
     const search = admin.getByRole('textbox',{name:'Search medicine or batch'})
     await search.fill('NoMatchingReviewBatch')
     await expect(admin.getByText('No records to show')).toBeVisible()

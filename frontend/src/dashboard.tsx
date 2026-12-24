@@ -16,8 +16,8 @@ interface Summary {
   as_of: string
 }
 const bands = [
-  ['EXPIRED', 'Expired', '#b74f42'], ['CRITICAL', 'Critical', '#cd783e'], ['EXPIRING_SOON', 'Expiring soon', '#e7ad68'],
-  ['MONITOR', 'Monitor', '#7c9b8d'], ['HEALTHY', 'Healthy', '#3e7858'], ['UNKNOWN', 'Unknown', '#b9c1b2'],
+  ['EXPIRED', 'Expired', '#a83a42'], ['CRITICAL', 'Critical', '#a66b25'], ['EXPIRING_SOON', 'Expiring soon', '#cd9b55'],
+  ['MONITOR', 'Monitor', '#788c96'], ['HEALTHY', 'Healthy', '#208172'], ['UNKNOWN', 'Unknown', '#c7d1d6'],
 ] as const
 
 export const expiryColumns = [
@@ -29,7 +29,7 @@ export const expiryColumns = [
   {name: 'Expiry status', render: (row: Data) => <Badge value={row.expiry_status}/>},
 ]
 
-export function ExpiryChart({counts, filter}: {counts: Record<string, number>; filter?: (band: string) => void}) {
+export function ExpiryChart({counts, filter, active}: {counts: Record<string, number>; filter?: (band: string) => void; active?: string}) {
   const chart = bands.map(([key, name, color]) => ({key, name, color, count: counts[key] ?? 0}))
   const total = chart.reduce((sum, item) => sum + item.count, 0)
   return <div className="expiry-graphic">
@@ -38,7 +38,7 @@ export function ExpiryChart({counts, filter}: {counts: Record<string, number>; f
     <ul className="expiry-legend">{chart.map(item => {
       const content = <><i style={{background:item.color}}/><span>{item.name}</span><strong>{number(item.count)}</strong></>
       return <li key={item.key}>{filter
-        ? <button type="button" onClick={() => filter(item.key)}>{content}</button>
+        ? <button type="button" aria-pressed={active === item.key} onClick={() => filter(active === item.key ? '' : item.key)}>{content}</button>
         : <Link to={`/expiry?status=${item.key}`}>{content}</Link>}</li>
     })}</ul>
   </div>
@@ -90,22 +90,6 @@ export function Dashboard({user}: {user: User}) {
         {name:'Transfers in progress',note:'Approved, reserved or dispatched',icon:Truck,value:m.active_transfers,to:'/transfers'},
       ]
       return <>
-        <div className="command-grid">
-          {recipient ? <Panel title="Request fulfillment" subtitle="Recorded quantities for your organization" className="risk-panel"><DemandProgress data={data.fulfillment}/></Panel>
-            : <Panel title="Expiry watch" subtitle={`Verified shelf-life bands · ${dateLabel(data.as_of)} UTC`} className="risk-panel"
-              side={<MoreLink to="/expiry">Expiry monitor</MoreLink>}>
-              <div className="risk-hero"><div><CalendarClock size={16}/><span>Batches nearing expiry</span><strong>{number(m.expiring)}</strong></div>
-                <Link to="/expiry?status=EXPIRED"><Badge value="EXPIRED"/><strong>{number(m.expired)}</strong><ChevronRight size={15}/></Link></div>
-              <ExpiryChart counts={data.expiry}/>
-            </Panel>}
-          <section className="decision-board" aria-labelledby="decision-heading">
-            <div className="decision-head"><h2 id="decision-heading">Decision queue</h2><span>{label(user.role)}</span></div>
-            <ul>{activity.map(item => <li key={item.name}><Link to={item.to}>
-              <span className="decision-icon"><item.icon size={17}/></span><div><strong>{item.name}</strong><small>{item.note}</small></div>
-              <span className="decision-value">{number(item.value)}</span><ChevronRight size={15}/>
-            </Link></li>)}</ul>
-          </section>
-        </div>
         {!recipient && <section className="inventory-line" aria-label="Inventory position">
           <Link to="/inventory"><Boxes size={18}/><span>Active batches</span><strong>{number(m.batches)}</strong></Link>
           <Link to="/inventory"><PackageCheck size={18}/><span>Unreserved quantity</span><strong>{number(m.available)}</strong></Link>
@@ -113,14 +97,13 @@ export function Dashboard({user}: {user: User}) {
           <div className="position-summary"><span>Eligibility by batch</span>
             {(['PASS','UNKNOWN_HOLD','FAIL'] as const).map(state => <span key={state}><Badge value={state}/><strong>{number(data.eligibility[state] ?? 0)}</strong></span>)}</div>
         </section>}
-        <div className={`dashboard-grid${recipient ? ' recipient-board' : ''}`}>
-          {!recipient && <div className="dashboard-stack">
-            <Panel title="Next expiries" subtitle="Verified upcoming batches, earliest first" side={<MoreLink to="/expiry">All expiry dates</MoreLink>}>
-              <Table rows={data.upcoming} columns={expiryColumns.filter(column => column.name !== 'Unreserved' && column.name !== 'Organization')}/>
-            </Panel>
-            {!donor && <Panel title="Request fulfillment" subtitle="Recorded demand and receipt quantities"><DemandProgress data={data.fulfillment}/></Panel>}
-          </div>}
+        <div className="dashboard-grid">
           <div className="dashboard-stack">
+            {recipient ? <Panel title="Request fulfillment" subtitle="Recorded quantities for your organization" variant="inspector"><DemandProgress data={data.fulfillment}/></Panel> :
+            <Panel title="Next expiries" subtitle={`Verified upcoming batches · ${dateLabel(data.as_of)} UTC`} variant="register" side={<MoreLink to="/expiry">All expiry dates</MoreLink>}>
+              <Table rows={data.upcoming} columns={expiryColumns.filter(column => column.name !== 'Unreserved' && column.name !== 'Organization')}/>
+            </Panel>}
+            {!donor && !recipient && <Panel title="Request fulfillment" subtitle="Recorded demand and receipt quantities" variant="inspector"><DemandProgress data={data.fulfillment}/></Panel>}
           <Panel title="Simulated redistribution" subtitle="Confirmed receipts recorded in this workspace" side={<MoreLink to="/transfers?status=RECEIVED">Receipts</MoreLink>}>
             <div className="receipt-figure"><strong>{number(m.completed_transfers)}</strong><span>completed simulated transfers</span></div>
             {!!data.simulated_receipts?.length && <ul className="receipt-units">{data.simulated_receipts.map(item => <li key={item.unit}>
@@ -128,6 +111,20 @@ export function Dashboard({user}: {user: User}) {
             </li>)}</ul>}
             <ReceiptChart activity={data.activity}/>
           </Panel>
+          </div>
+          <div className="dashboard-stack dashboard-rail">
+          <section className="decision-board" aria-labelledby="decision-heading">
+            <div className="decision-head"><h2 id="decision-heading">Decision queue</h2><span>{label(user.role)}</span></div>
+            <ul>{activity.map(item => <li key={item.name}><Link to={item.to}>
+              <span className="decision-icon"><item.icon size={17}/></span><div><strong>{item.name}</strong><small>{item.note}</small></div>
+              <span className="decision-value">{number(item.value)}</span><ChevronRight size={15}/>
+            </Link></li>)}</ul>
+          </section>
+          {!recipient && <Panel title="Expiry watch" variant="inspector" side={<MoreLink to="/expiry">Expiry monitor</MoreLink>}>
+            <div className="risk-hero"><div><CalendarClock size={16}/><span>{number(m.expiring)} batches nearing expiry</span></div>
+              <Link to="/expiry?status=EXPIRED"><Badge value="EXPIRED"/><strong>{number(m.expired)}</strong></Link></div>
+            <ExpiryChart counts={data.expiry}/>
+          </Panel>}
           {user.role === 'PLATFORM_ADMIN' && <Panel title="Allocation research" subtitle={data.allocation_benchmark ? `${data.allocation_benchmark.dataset_size} synthetic scenarios · latest saved run` : 'Synthetic baseline comparison'}
             side={<MoreLink to={data.allocation_benchmark ? `/research/${data.allocation_benchmark.id}` : '/research'}>Research results</MoreLink>}>
             {data.allocation_benchmark ? <div className="benchmark-inline">{Object.entries(data.allocation_benchmark.strategies).map(([strategy,value]) =>

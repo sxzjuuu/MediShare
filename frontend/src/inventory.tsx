@@ -2,16 +2,16 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Archive, CalendarClock, Download, Plus, RefreshCw, RotateCw, ScanLine, Upload, ZoomIn } from 'lucide-react'
 import { dateLabel, endpoint, label, number, useData, useWrite, type Data, type Page, type User } from './api'
-import { Badge, Back, Confirm, DataState, Empty, FieldGroup, Fields, Head, Panel, Paging, ResearchNotice, RowLink, Searchbox, Table, useFilters, values, type FieldSpec } from './ui'
+import { Badge, Back, Confirm, DataState, Empty, FieldGroup, Fields, Head, Panel, Paging, ResearchNotice, RowLink, Searchbox, Table, useFilters, values, type Column, type FieldSpec } from './ui'
 import { ExpiryChart, expiryColumns } from './dashboard'
 
 const batchStatuses = ['DRAFT', 'PENDING', 'VERIFIED', 'REJECTED', 'CLARIFICATION', 'EVIDENCE_REQUIRED']
 const bands = ['EXPIRED', 'CRITICAL', 'EXPIRING_SOON', 'MONITOR', 'HEALTHY', 'UNKNOWN']
-const batchColumns = [
-  {name: 'Medicine / batch', render: (row: Data) => <RowLink to={`/inventory/${row.id}`} detail={String(row.batch_number)}>{String(row.medicine)}</RowLink>},
+const batchColumns: Column[] = [
+  {name: 'Medicine / batch', sort:{key:'medicine',direction:'ascending'}, render: (row: Data) => <RowLink to={`/inventory/${row.id}`} detail={String(row.batch_number)}>{String(row.medicine)}</RowLink>},
   {name: 'Strength / form', render: (row: Data) => `${row.strength} · ${label(row.form)}`},
-  {name: 'Expiry', render: (row: Data) => dateLabel(row.expiry)},
-  {name: 'Stock', render: (row: Data) => <>{number(row.free)} <small>{label(row.unit)}</small></>},
+  {name: 'Expiry', sort:{key:'expiry',direction:'ascending'}, render: (row: Data) => dateLabel(row.expiry)},
+  {name: 'On hand', align:'end', sort:{key:'quantity',direction:'descending'}, render: (row: Data) => <>{number(row.quantity)} <small>{label(row.unit)}</small><small className="stock-available">{number(row.free)} available</small></>},
   {name: 'Verification', render: (row: Data) => <Badge value={row.status}/>},
   {name: 'Eligibility', render: (row: Data) => <Badge value={row.eligibility}/>},
 ]
@@ -25,8 +25,9 @@ export function Inventory({user}: {user: User}) {
       actions={<><a className="btn" href={endpoint + '/medicines/export' + filter.query}><Download size={17}/>Export CSV</a>{user.role === 'DONOR' && <Link to="/inventory/new" className="btn primary"><Plus size={17}/>Add batch</Link>}</>}/>
     <Panel><div className="toolbar"><Searchbox value={filter.filters.q} onChange={value => filter.set('q', value)} placeholder="Search medicine or batch"/>
       <select aria-label="Verification status" value={filter.filters.status ?? ''} onChange={e => filter.set('status', e.target.value)}><option value="">All verification statuses</option>{batchStatuses.map(state => <option key={state} value={state}>{label(state)}</option>)}</select>
-      <select aria-label="Sort inventory" value={filter.filters.sort ?? ''} onChange={e => filter.set('sort', e.target.value)}><option value="">Newest intake</option><option value="expiry">Earliest expiry</option><option value="quantity">Largest quantity</option><option value="medicine">Medicine name</option></select></div>
-      <DataState query={query}>{data => <><Table rows={data.items} columns={batchColumns}/><Paging data={data} onPage={page => filter.set('page', page)}/></>}</DataState>
+      <select aria-label="Sort inventory" value={filter.filters.sort ?? ''} onChange={e => filter.set('sort', e.target.value)}><option value="">Newest intake</option><option value="expiry">Earliest expiry</option><option value="quantity">Largest on-hand quantity</option><option value="medicine">Medicine name</option></select></div>
+      <DataState query={query}>{data => <><Table rows={data.items} columns={batchColumns} order={{value:filter.filters.sort,onChange:sort => filter.set('sort',sort)}}
+        empty={filter.filters.q || filter.filters.status ? 'Change the search or verification status to find more batches.' : 'Batches will appear here when stock is registered.'}/><Paging data={data} onPage={page => filter.set('page', page)}/></>}</DataState>
     </Panel>
   </>
 }
@@ -60,7 +61,7 @@ function BatchForm({initial = {}, edit = false, id}: {initial?: Data; edit?: boo
     } catch (err) { setError((err as Error).message) }
   }
   const batch = normalizedBatch(initial)
-  return <Panel title="Batch information" className="editing-panel">
+  return <Panel title="Batch information" className="editing-panel" variant="form">
     <form className="form" onSubmit={submit}>
       {Boolean(initial.extraction_id) && <p className="inline-note evidence-tag"><ScanLine size={15}/>OCR evidence #{String(initial.extraction_id)} will be preserved with this batch.</p>}
       <FieldGroup title="Medicine and stock"><Fields specs={batchFields.slice(0,8)} data={batch}/></FieldGroup>
@@ -158,7 +159,7 @@ export function Scanner() {
   }
   return <><Head eyebrow="Operations" title="Smart Scanner" description="Extract visible package fields and send the retained evidence through independent verification."
     actions={<Link className="btn" to="/inventory/new">Enter manually</Link>}/><ResearchNotice/>
-    <div className="work-grid"><Panel title="Package image" subtitle="JPEG, PNG or WEBP · up to 8 MB">
+    <div className="work-grid scanner-grid"><Panel title="Package image" variant="inspector" subtitle="JPEG, PNG or WEBP · up to 8 MB">
       <div className="scanner-controls"><label className="file-picker"><Upload size={19}/><span>Select package image</span>
         <input type="file" aria-label="Select package image" accept="image/jpeg,image/png,image/webp" onChange={event => {
           setFile(event.target.files?.[0]); setResult(undefined); setError(''); setRotate(0)
@@ -167,7 +168,7 @@ export function Scanner() {
       <div className="actions"><button className="btn" disabled={!file || write.isPending} onClick={() => {setRotate((rotate + 90) % 360);setResult(undefined)}}><RotateCw size={16}/>Rotate</button>
         <button className="btn primary" disabled={!file || write.isPending} onClick={run}><ScanLine size={16}/>{write.isPending ? 'Extracting text…' : 'Run OCR'}</button></div>
       {error && <div className="form-error" role="alert">{error}</div>}</div>
-    </Panel><Panel title="Extracted evidence" className="evidence-results" subtitle={result ? `Scan #${result.id} · ${number(result.milliseconds)} ms` : 'Candidates and measured confidence appear after scanning.'}>
+    </Panel><Panel title="Extracted evidence" variant="register" className="evidence-results" subtitle={result ? `Scan #${result.id} · ${number(result.milliseconds)} ms` : undefined}>
       {result ? <><ScanEvidence result={result}/><div className="prose"><button className="btn primary" onClick={useResult}>Review fields in batch form</button></div></>
         : <Empty title="No extraction yet" text="Select a package image and run OCR to inspect the visible text."/>}
     </Panel></div>
@@ -178,7 +179,7 @@ export function VerificationQueue() {
   const filter = useFilters()
   const query = useData<Page<Data>>('/verifications/pending' + filter.query)
   return <><Head eyebrow="Operations" title="Verification queue" description="Review package evidence and record an independent decision for each submitted batch."/>
-    <Panel><DataState query={query}>{data => <><Table rows={data.items} columns={[
+    <Panel title="Submitted batches" variant="register"><DataState query={query}>{data => <><Table rows={data.items} columns={[
       {name:'Medicine / batch',render:r => <RowLink to={`/verification/${r.id}`} detail={String(r.batch_number)}>{String(r.medicine)}</RowLink>},
       {name:'Organization',render:r => String(r.organization)}, {name:'Expiry candidate',render:r => dateLabel(r.expiry)},
       {name:'Status',render:r => <Badge value={r.status}/>}, {name:'Review',render:r => <Link className="btn" to={`/verification/${r.id}`}>Open review</Link>} ]}/>
@@ -215,14 +216,14 @@ function VerifyForm({row, user}: {row: Data; user: User}) {
       navigate(`/inventory/${row.id}`)
     } catch(err) { setError((err as Error).message) }
   }
-  return <div className="work-grid verification-grid"><Panel title="Evidence" className="evidence-results" subtitle="Original capture and extraction are preserved">
+  return <div className="work-grid verification-grid"><Panel title="Evidence" variant="inspector" className="evidence-results" subtitle="Original capture and extraction are preserved">
     {Boolean(row.extraction_id) ? <><div className="scanner-controls"><div className="image-frame zoomable"><img src={endpoint + `/ocr/${row.extraction_id}/image`} alt="Captured medicine package" style={{transform:`rotate(${rotate}deg) scale(${zoom})`}}/></div>
       <div className="actions"><button className="btn" onClick={() => setRotate(rotate + 90)}><RotateCw size={16}/>Rotate</button>
         <button className="btn" onClick={() => setZoom(zoom >= 2 ? 1 : zoom + 0.25)}><ZoomIn size={16}/>{zoom >= 2 ? 'Reset zoom' : 'Zoom in'}</button></div></div>
       <DataState query={query}>{result => <ScanEvidence result={result}/>}</DataState></>
       : <Empty title="Manual submission" text="No OCR image was attached. Review the declared fields and supporting information."/>}
   </Panel>
-  <Panel title="Review decision" subtitle="Confirm critical fields and record the evidence checklist.">
+  <Panel title="Review decision" variant="form" subtitle="Confirm critical fields and record the evidence checklist.">
     {readOnly ? <div className="prose"><p>Status <Badge value={row.status}/></p><Link className="btn" to={`/inventory/${row.id}`}>View batch record</Link></div>
       : <form className="form" onSubmit={save}>
         <FieldGroup title="Batch fields"><Fields specs={batchFields.map(field => field.key === 'quantity' ? {...field,readOnly:true} : field)} data={normalizedBatch(row)}/></FieldGroup>
@@ -249,13 +250,13 @@ export function Expiry() {
   const [calendar,setCalendar] = useState(false)
   return <><Head eyebrow="Operations" title="Expiry Monitor" description="Track date-based urgency separately from redistribution eligibility."
     actions={<button className="btn primary" disabled={write.isPending} onClick={() => write.mutate({path:'/expiry/refresh'})}><RefreshCw size={16}/>Refresh alerts</button>}/>
-    <DataState query={summary}>{data => <Panel title="Expiry distribution" subtitle={`Verified records by band · ${dateLabel(data.as_of)} UTC. Select a band to filter the records below.`}><ExpiryChart counts={data.counts} filter={band => filter.set('status',band)}/></Panel>}</DataState>
-    <Panel title={calendar ? 'Expiry calendar' : 'Batch expiry dates'} side={<button className="btn" onClick={() => setCalendar(!calendar)}><CalendarClock size={16}/>{calendar ? 'Table view' : 'Calendar view'}</button>}>
+    <div className="expiry-layout"><DataState query={summary}>{data => <Panel title="Expiry distribution" variant="inspector" subtitle={`Verified records · ${dateLabel(data.as_of)} UTC`}><ExpiryChart counts={data.counts} active={filter.filters.status} filter={band => filter.set('status',band)}/></Panel>}</DataState>
+    <Panel title={calendar ? 'Expiry calendar' : 'Batch expiry dates'} variant="register" side={<button className="btn" onClick={() => setCalendar(!calendar)}><CalendarClock size={16}/>{calendar ? 'Table view' : 'Calendar view'}</button>}>
       <div className="toolbar"><select aria-label="Expiry band" value={filter.filters.status ?? ''} onChange={e => filter.set('status',e.target.value)}><option value="">All expiry bands</option>{bands.map(band => <option key={band} value={band}>{label(band)}</option>)}</select></div>
-      <DataState query={upcoming}>{data => <>{calendar ? <div className="calendar">{Object.entries(data.items.reduce<Record<string,Data[]>>((groups,row) => {
+      <DataState query={upcoming}>{data => <>{calendar && data.items.length ? <div className="calendar">{Object.entries(data.items.reduce<Record<string,Data[]>>((groups,row) => {
         const group = String(row.expiry ?? 'Unconfirmed'); (groups[group] ??= []).push(row); return groups
-      },{})).map(([day,rows]) => <section key={day}><h3>{day === 'Unconfirmed' ? day : dateLabel(day)}</h3>{rows.map(row => <RowLink key={String(row.id)} to={`/inventory/${row.id}`} detail={String(row.batch_number)}>{String(row.medicine)}</RowLink>)}</section>)}</div>
+      },{})).map(([day,rows]) => <section key={day}><h3>{day === 'Unconfirmed' ? day : dateLabel(day)}<small>{rows.length} {rows.length === 1 ? 'batch' : 'batches'}</small></h3><ul>{rows.map(row => <li key={String(row.id)}><RowLink to={`/inventory/${row.id}`} detail={String(row.batch_number)}>{String(row.medicine)}</RowLink><Badge value={row.expiry_status}/></li>)}</ul></section>)}</div>
         : <Table rows={data.items} columns={expiryColumns}/>}<Paging data={data} onPage={page => filter.set('page',page)}/></>}</DataState>
-    </Panel>
+    </Panel></div>
   </>
 }

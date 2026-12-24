@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Building2, Check, Download, MapPin, Plus, ShieldCheck } from 'lucide-react'
 import { dateLabel, endpoint, label, number, useData, useWrite, type Data, type Page, type User } from './api'
 import { Back, Badge, DataState, Fields, Head, Panel, Paging, ResearchNotice, RowLink, Searchbox, Table, useFilters, values, type FieldSpec } from './ui'
+import { ExpiryChart } from './dashboard'
 
 const orgFields: FieldSpec[] = [
   {key:'name',label:'Organization name',required:true}, {key:'registration',label:'Registration identifier',required:true},
@@ -28,7 +29,7 @@ export function Organizations({user}: {user: User}) {
   const [create,setCreate] = useState(false)
   return <><Head eyebrow="Governance" title="Organizations" description="Maintain synthetic member records and administrative verification status."
     actions={user.role === 'PLATFORM_ADMIN' && <button className="btn primary" onClick={() => setCreate(!create)}><Plus size={17}/>{create ? 'Close registration' : 'Register organization'}</button>}/>
-    {create && <Panel title="Register organization"><GenericForm specs={orgFields} path="/organizations" button="Register organization" onSaved={() => setCreate(false)}/></Panel>}
+    {create && <Panel title="Register organization" variant="form" className="editing-panel"><GenericForm specs={orgFields} path="/organizations" button="Register organization" onSaved={() => setCreate(false)}/></Panel>}
     <Panel><div className="toolbar"><Searchbox value={filter.filters.q} placeholder="Search name or registration" onChange={value => filter.set('q',value)}/>
       <select aria-label="Organization status" value={filter.filters.status ?? ''} onChange={event => filter.set('status',event.target.value)}><option value="">All organizations</option>
         {orgStatuses.map(item => <option key={item} value={item}>{label(item)}</option>)}</select></div>
@@ -45,15 +46,15 @@ export function OrganizationDetail({user}: {user: User}) {
   return <><Back to="/organizations">Organizations</Back><DataState query={query}>{row => <>
     <Head eyebrow="Governance" title={String(row.name)} description={`${row.kind} · ${row.registration}`}
       actions={user.role === 'PLATFORM_ADMIN' && <button className="btn" onClick={() => setEdit(!edit)}>{edit ? 'Close edit' : 'Edit organization'}</button>}/>
-    {edit && <Panel title="Organization details"><GenericForm specs={orgFields} data={row} path={`/organizations/${id}`} method="PATCH" button="Save changes" onSaved={() => setEdit(false)}/></Panel>}
-    <Panel title="Organization profile" side={<Badge value={row.status}/>}>
+    {edit && <Panel title="Organization details" variant="form" className="editing-panel"><GenericForm specs={orgFields} data={row} path={`/organizations/${id}`} method="PATCH" button="Save changes" onSaved={() => setEdit(false)}/></Panel>}
+    <div className="record-grid"><Panel title="Organization profile" variant="inspector" side={<Badge value={row.status}/>}>
       <div className="profile-location"><MapPin size={16}/><span>{[row.city,row.state].filter(Boolean).join(', ') || 'Location unspecified'}</span>
         {String(row.registration).startsWith('DEMO-ORG-') && <small>Fictional demonstration profile</small>}</div>
       <dl className="details">{orgFields.slice(3).filter(field => row[field.key]).map(field => <div key={field.key}><dt>{field.label}</dt><dd>{String(row[field.key])}</dd></div>)}</dl></Panel>
-    {user.role === 'PLATFORM_ADMIN' && <Panel title="Administrative verification" subtitle="Verification records approval within the synthetic workspace.">
+    {user.role === 'PLATFORM_ADMIN' && <Panel title="Administrative verification" variant="form" subtitle="Verification records approval within the synthetic workspace.">
       <GenericForm key={String(row.updated_at)} specs={[{key:'status',label:'Decision',options:orgStatuses,required:true},{key:'notes',label:'Decision notes',type:'textarea',required:true}]}
         data={row} path={`/organizations/${id}/verify`} button="Record decision"/></Panel>}
-    <Panel title="Review history"><Table rows={row.reviews as Data[]} columns={[
+    </div><Panel title="Review history" variant="register"><Table rows={row.reviews as Data[]} columns={[
       {name:'Decision',render:r => <Badge value={r.status}/>},{name:'Notes',render:r => String(r.notes)},{name:'Date',render:r => dateLabel(r.created_at)}]}/></Panel>
   </>}</DataState></>
 }
@@ -65,7 +66,7 @@ export function UsersPage({user}: {user: User}) {
   const [open,setOpen] = useState(false)
   const write = useWrite('Account status updated')
   return <><Head eyebrow="System" title="User management" description="Provision accounts and manage role and organization access." actions={<button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16}/>{open ? 'Close form' : 'Create account'}</button>}/>
-    {open && <Panel title="New account" subtitle="Membership roles require an organization. Staff roles are independent.">
+    {open && <Panel title="New account" variant="form" className="editing-panel" subtitle="Membership roles require an organization. Staff roles are independent.">
       <GenericForm path="/users" button="Create account" onSaved={() => setOpen(false)} specs={[
         {key:'name',label:'Full name',required:true},{key:'email',label:'Email',type:'email',required:true},
         {key:'password',label:'Initial password (12 characters minimum)',type:'password',required:true},
@@ -89,7 +90,7 @@ export function Policy() {
     {key:'monitor_days',label:'Monitor band maximum (days)'},
   ].map(item => ({...item,type:'number',min:0,max:1095,required:true}))
   return <><Head eyebrow="System" title="Eligibility policy" description="Version the demonstration thresholds used by eligibility, expiry and allocation."/><ResearchNotice/>
-    <DataState query={query}>{row => <Panel title={`Policy version ${row.id}`} subtitle="Thresholds are demonstration parameters. A new version takes effect immediately.">
+    <DataState query={query}>{row => <Panel title={`Policy version ${row.id}`} variant="form" className="editing-panel" subtitle="Thresholds are demonstration parameters. A new version takes effect immediately.">
       <GenericForm key={String(row.id)} specs={[...fields,{key:'require_seal',label:'Require verified seal evidence',options:['YES','NO'],required:true}]}
         data={{...row,require_seal:row.require_seal ? 'YES' : 'NO'}} path="/policy" button="Publish new policy version"
         extra={form => ({require_seal:new FormData(form).get('require_seal') === 'YES'})}/>
@@ -102,17 +103,22 @@ export function Audit() {
   const [selected,setSelected] = useState<number>()
   const event = useData<Data>(`/audit/events/${selected}`,selected !== undefined)
   const verify = useWrite<Data>()
+  const detail = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (selected !== undefined) detail.current?.focus()
+  }, [selected])
   return <><Head eyebrow="Governance" title="Audit Ledger" description="Inspect recorded business events and verify the SHA-256 hash chain."
     actions={<><a className="btn" href={endpoint + '/audit/export'}><Download size={16}/>Export CSV</a><button className="btn primary" disabled={verify.isPending} onClick={() => verify.mutate({path:'/audit/verify'})}><ShieldCheck size={16}/>Verify chain</button></>}/>
     {verify.data && <div className={verify.data.valid ? 'notice good' : 'notice'} role="status"><ShieldCheck size={19}/><div><strong>{verify.data.valid ? 'Chain integrity verified' : 'Integrity check failed'}</strong><p>{verify.data.valid ? `${verify.data.events} events checked.` : `Invalid sequence ${verify.data.first_invalid_sequence}.`}</p></div></div>}
-    <Panel><div className="toolbar"><Searchbox value={filter.filters.q} placeholder="Search event or entity" onChange={v => filter.set('q',v)}/></div>
+    <div className={selected === undefined ? undefined : 'audit-layout'}><Panel><div className="toolbar"><Searchbox value={filter.filters.q} placeholder="Search event or entity" onChange={v => filter.set('q',v)}/></div>
       <DataState query={query}>{data => <><Table rows={data.items} columns={[
-        {name:'Sequence',render:r => <button className="text-button" onClick={() => setSelected(Number(r.id))}>#{String(r.id)}</button>},
+        {name:'Sequence',render:r => <button className="text-button" aria-expanded={selected === r.id} onClick={e => {trigger.current=e.currentTarget;setSelected(Number(r.id))}}>#{String(r.id)}</button>},
         {name:'Event',render:r => label(r.event)},{name:'Entity',render:r => `${label(r.entity)} #${r.entity_id}`},
         {name:'Actor',render:r => `#${r.actor_id} · ${label(r.role)}`},{name:'Date',render:r => dateLabel(r.timestamp)},
         {name:'SHA-256',render:r => <code>{String(r.digest).slice(0,12)}</code>} ]}/><Paging data={data} onPage={p => filter.set('page',p)}/></>}</DataState></Panel>
-    {selected !== undefined && <Panel title={`Event #${selected}`} side={<button className="btn" onClick={() => setSelected(undefined)}>Close details</button>}>
-      <DataState query={event}>{row => <pre className="padded">{JSON.stringify(row,null,2)}</pre>}</DataState></Panel>}
+    {selected !== undefined && <div className="audit-detail" ref={detail} tabIndex={-1} role="region" aria-label="Selected audit event"><Panel title={`Event #${selected}`} variant="inspector" side={<button className="btn" onClick={() => {setSelected(undefined);trigger.current?.focus()}}>Close details</button>}>
+      <DataState query={event}>{row => <pre className="padded">{JSON.stringify(row,null,2)}</pre>}</DataState></Panel></div>}</div>
   </>
 }
 export function Notifications() {
@@ -133,10 +139,9 @@ export function Reports() {
   const expired = useData<Page<Data>>('/expiry/upcoming?status=EXPIRED&limit=100')
   return <><Head eyebrow="Research" title="Inventory reports" description="Export scoped batch records and inspect verified expiry counts."
     actions={<a className="btn primary" href={endpoint + '/medicines/export'}><Download size={17}/>Download inventory CSV</a>}/>
-    <Panel title="Expiry count by band"><DataState query={query}>{data => <Table rows={Object.entries(data.counts).map(([id,value]) => ({id,value}))}
-      columns={[{name:'Expiry band',render:r => <Badge value={r.id}/>},{name:'Batches',render:r => number(r.value)}]}/>}</DataState></Panel>
-    <Panel title="Expired stock" side={<Link to="/expiry?status=EXPIRED" className="btn">Open expiry monitor</Link>}><DataState query={expired}>{data => <Table rows={data.items} columns={[
+    <div className="expiry-layout"><Panel title="Expiry count by band" variant="inspector"><DataState query={query}>{data => <ExpiryChart counts={data.counts}/>}</DataState></Panel>
+    <Panel title="Expired stock" variant="register" side={<Link to="/expiry?status=EXPIRED" className="btn">Open expiry monitor</Link>}><DataState query={expired}>{data => <Table rows={data.items} columns={[
       {name:'Medicine / batch',render:r => <RowLink to={`/inventory/${r.id}`} detail={String(r.batch_number)}>{String(r.medicine)}</RowLink>},
-      {name:'Expired on',render:r => dateLabel(r.expiry)},{name:'Quantity',render:r => number(r.quantity)}]}/>}</DataState></Panel>
+      {name:'Expired on',render:r => dateLabel(r.expiry)},{name:'Quantity',align:'end',render:r => number(r.quantity)}]}/>}</DataState></Panel></div>
   </>
 }

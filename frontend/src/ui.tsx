@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Inbox, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, Check, ChevronLeft, ChevronRight, CircleAlert, Inbox, Search, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
@@ -11,9 +11,9 @@ export function Brand() {
 export function Head({ eyebrow, title, description, actions }: {eyebrow: string; title: string; description: string; actions?: ReactNode}) {
   return <div className="page-head"><div>{/(?:#| · |Batch )/.test(eyebrow) && <p className="record-context">{eyebrow}</p>}<h1>{title}</h1><p className="subtitle">{description}</p></div>{actions && <div className="actions">{actions}</div>}</div>
 }
-export function Panel({ title, subtitle, side, children, className = '' }: {title?: string; subtitle?: string; side?: ReactNode; children: ReactNode; className?: string}) {
+export function Panel({ title, subtitle, side, children, className = '', variant = title ? 'section' : 'register' }: {title?: string; subtitle?: string; side?: ReactNode; children: ReactNode; className?: string; variant?: 'section' | 'register' | 'form' | 'inspector'}) {
   const titleId = useId()
-  return <section aria-labelledby={title ? titleId : undefined} className={'panel ' + className}>{title && <div className="panel-head"><div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{side}</div>}{children}</section>
+  return <section aria-labelledby={title ? titleId : undefined} className={`panel panel-${variant} ${className}`}>{title && <div className="panel-head"><div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{side}</div>}{children}</section>
 }
 export function Badge({ value }: {value: unknown}) {
   const text = String(value ?? 'UNKNOWN')
@@ -23,15 +23,15 @@ export function Badge({ value }: {value: unknown}) {
   return <span className={'badge ' + tone}><i/>{text === 'UNKNOWN_HOLD' ? 'On hold' : label(text)}</span>
 }
 export function DataState<T>({ query, children }: {query: UseQueryResult<T, Error>; children: (value: T) => ReactNode}) {
-  if (query.isPending) return <div className="loading" role="status" aria-label="Loading"><div/><div/><div/></div>
+  if (query.isPending) return <div className="loading" role="status" aria-label="Loading"><span>Loading records…</span><div/><div/></div>
   if (query.isError) return <div className="state" role="alert"><CircleAlert size={24}/><h3>Unable to load</h3><p>{query.error.message}</p><button className="btn" onClick={() => void query.refetch()}>Try again</button></div>
   return children(query.data)
 }
 export function Empty({ title = 'No records to show', text = 'Records will appear here when they are available.' }: {title?: string; text?: string}) {
   return <div className="state"><Inbox size={24}/><h3>{title}</h3><p>{text}</p></div>
 }
-export type Column = { name: string; render: (row: Data) => ReactNode }
-export function Table({ rows, columns, empty }: {rows: Data[]; columns: Column[]; empty?: string}) {
+export type Column = { name: string; render: (row: Data) => ReactNode; align?: 'end'; sort?: {key:string; direction:'ascending' | 'descending'} }
+export function Table({ rows, columns, empty, order }: {rows: Data[]; columns: Column[]; empty?: string; order?: {value?:string; onChange:(key:string)=>void}}) {
   const definition = useMemo<ColumnDef<Data>[]>(() => columns.map(column => ({
     id: column.name, header: column.name, cell: info => column.render(info.row.original),
   })), [columns])
@@ -48,11 +48,20 @@ export function Table({ rows, columns, empty }: {rows: Data[]; columns: Column[]
     return () => observer.disconnect()
   }, [rows.length])
   if (!rows.length) return <Empty text={empty}/>
+  const specs = new Map(columns.map(column => [column.name,column]))
   return <div ref={viewport} className="table-scroll" tabIndex={scrollable ? 0 : undefined} role={scrollable ? 'region' : undefined}
     aria-label={scrollable ? 'Horizontally scrollable table' : undefined}><table><thead>{table.getHeaderGroups().map(group =>
-    <tr key={group.id}>{group.headers.map(header => <th scope="col" key={header.id}>{flexRender(header.column.columnDef.header,header.getContext())}</th>)}</tr>
+    <tr key={group.id}>{group.headers.map(header => {
+      const spec = specs.get(header.column.id)
+      const sort = spec?.sort
+      const direction = sort?.key === order?.value ? sort?.direction : undefined
+      const Icon = direction === 'ascending' ? ArrowUp : direction === 'descending' ? ArrowDown : ArrowDownUp
+      return <th scope="col" key={header.id} data-align={spec?.align} aria-sort={direction}>{sort && order ?
+        <button className="column-sort" onClick={() => order.onChange(sort.key)}>{spec.name}<Icon size={13}/></button> :
+        flexRender(header.column.columnDef.header,header.getContext())}</th>
+    })}</tr>
   )}</thead><tbody>{table.getRowModel().rows.map(row =>
-    <tr key={row.id}>{row.getVisibleCells().map(cell => <td key={cell.id}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</td>)}</tr>
+    <tr key={row.id}>{row.getVisibleCells().map(cell => <td key={cell.id} data-align={specs.get(cell.column.id)?.align}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</td>)}</tr>
   )}</tbody></table></div>
 }
 export function RowLink({ to, children, detail }: {to: string; children: ReactNode; detail?: ReactNode}) {

@@ -51,7 +51,7 @@ function RequestForm({data = {}, edit = false}: {data?: Data; edit?: boolean}) {
     } catch(err) { setError((err as Error).message) }
   }
   const formData = {...data,name:data.medicine,unit:label(data.unit ?? ''),form:label(data.form ?? '')}
-  return <Panel title="Request information" className="editing-panel"><form className="form" onSubmit={submit}>
+  return <Panel title="Request information" variant="form" className="editing-panel"><form className="form" onSubmit={submit}>
     <FieldGroup title="Medicine identity"><Fields specs={identityFields} data={formData}/></FieldGroup>
     <FieldGroup title="Demand and shelf life"><Fields specs={requestFields.slice(identityFields.length)} data={formData}/></FieldGroup>
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -73,10 +73,11 @@ export function RequestDetail({user}: {user: User}) {
   return <><Back to="/requests">Medicine requests</Back><DataState query={query}>{row => <>
     <Head eyebrow={`Request #${id}`} title={String(row.medicine)} description={`${row.organization} · ${row.strength} ${row.form}`}
       actions={user.role === 'RECIPIENT' && row.status === 'OPEN' && <><Link className="btn" to={`/requests/${id}/edit`}>Edit request</Link><button className="btn danger" onClick={() => setOpen(true)}>Cancel request</button></>}/>
-    <Panel title="Demand details" side={<Badge value={row.status}/>}>
+    <div className="record-grid"><Panel title="Demand details" variant="inspector" side={<Badge value={row.status}/>}>
+      <div className="request-progress"><strong>{number(row.fulfilled)} of {number(row.quantity)} {label(row.unit)} received</strong><progress aria-label="Request fulfillment" max={Number(row.quantity)} value={Number(row.fulfilled)}/></div>
       <dl className="details">{[['Requested',row.quantity],['Received',row.fulfilled],['Required by',dateLabel(row.due)],['Utilization days',row.utilization_days],['Minimum shelf life',row.minimum_days],['Notes',row.notes]].map(([key,value]) => <div key={String(key)}><dt>{String(key)}</dt><dd>{String(value ?? '—')}</dd></div>)}</dl>
     </Panel>
-    <Panel title="Request transfers"><Table rows={row.allocations as Data[]} columns={transferCols}/></Panel>
+    <Panel title="Request transfers" variant="register"><Table rows={row.allocations as Data[]} columns={transferCols} empty="Transfers linked to this request will appear here."/></Panel></div>
     {open && <Confirm title="Cancel this request?" text="Cancelled requests are removed from allocation." action="Cancel request" busy={write.isPending} onClose={() => setOpen(false)}
       onConfirm={() => write.mutate({path:`/requests/${id}/cancel`},{onSuccess:() => setOpen(false)})}/>}
   </>}</DataState></>
@@ -118,11 +119,11 @@ export function Allocations({user}: {user: User}) {
   }
   return <><Head eyebrow="Redistribution" title="Smart allocation" description="Preview feasible matches for open requests and route selected plans for independent approval."/>
     <ResearchNotice/>
-    {preview && <Panel className="allocation-result" title="Allocation preview" subtitle={`${preview.strategy} · ${preview.items.reduce((sum,line) => sum + line.quantity,0)} units proposed`}
+    {preview && <Panel className="allocation-result" title="Allocation preview" variant="register" subtitle={`${preview.strategy} · ${preview.items.reduce((sum,line) => sum + line.quantity,0)} units proposed`}
       side={user.role === 'PLATFORM_ADMIN' && preview.items.length > 0 && <button className="btn primary" onClick={() => setConfirm(true)}>Submit for approval</button>}>
       <Table rows={preview.items} columns={matchColumns} empty="No eligible stock meets the selected request constraints."/></Panel>}
     {submitted.length > 0 && <Panel className="allocation-result" title="Submitted proposals"><div className="action-list">{submitted.map(row => <Link key={String(row.id)} to={`/transfers/${row.id}`}>Transfer #{String(row.id)}<Badge value={row.state}/><ArrowRight size={16}/></Link>)}</div></Panel>}
-    <Panel title="Plan allocation" subtitle="Choose one or more requests. All strategies apply the same mandatory constraints.">
+    <Panel title="Plan allocation" variant="register" subtitle="Choose one or more requests. All strategies apply the same mandatory constraints.">
       <div className="toolbar"><Searchbox placeholder="Search open requests" value={filter.filters.q} onChange={value => filter.set('q',value)}/>
         <select aria-label="Demand status" value={filter.filters.status} onChange={e => filter.set('status',e.target.value)}><option value="OPEN">Open requests</option><option value="PARTIALLY_FULFILLED">Partially fulfilled</option></select>
         <select aria-label="Allocation strategy" value={strategy} disabled={loading} onChange={e => {setStrategy(e.target.value);setPreview(undefined)}}>
@@ -133,7 +134,7 @@ export function Allocations({user}: {user: User}) {
       <DataState query={req}>{data => <><Table rows={data.items} columns={[{name:'Select',render:r => <input type="checkbox" disabled={loading} aria-label={`Select request ${r.id}`} checked={selected.includes(Number(r.id))} onChange={() => select(Number(r.id))}/>},...requestCols]}/>
         <Paging data={data} onPage={p => filter.set('page',p)}/></>}</DataState>
     </Panel>
-    <Panel title="Recent allocations"><DataState query={proposals}>{data => <Table rows={data.items} columns={transferCols}/>}</DataState></Panel>
+    <Panel title="Recent allocations" variant="register"><DataState query={proposals}>{data => <Table rows={data.items} columns={transferCols}/>}</DataState></Panel>
     {confirm && preview && <Confirm title="Submit this plan?" text="This creates pending proposals. An independent verifier must approve each transfer before reservation and dispatch." action="Submit for approval" busy={write.isPending} onClose={() => setConfirm(false)}
       onConfirm={() => write.mutate({path:'/allocations/commit',body:{strategy,request_ids:selected,idempotency_key:requestKey,
         expected:preview.items.map(line => [line.batch_id,line.request_id,line.quantity])}},{onSuccess:data => {setSubmitted(data.items);setConfirm(false);setPreview(undefined);setSelected([])}})}/>}
@@ -168,7 +169,7 @@ export function transferActions(row: Data, user: Pick<User,'id'|'role'|'org_id'>
 }
 function TraceTimeline({row}: {row: Data}) {
   const timeline = row.timeline as Data[]
-  return <Panel title="Event timeline" subtitle="Recorded transfer states and acting accounts">
+  return <Panel title="Event timeline" variant="inspector" subtitle="Recorded transfer states and acting accounts">
     <ol className="timeline">{timeline.map(item => <li key={String(item.id)}><div className="timeline-mark"><Check size={14}/></div>
       <div><strong>{label(item.state)}</strong><p>{dateLabel(item.created_at)} · User #{String(item.actor_id)}</p>{Boolean(item.notes) && <p>{String(item.notes)}</p>}</div></li>)}</ol>
   </Panel>
@@ -186,7 +187,7 @@ function TransferRecord({row,user}: {row: Data; user: User}) {
     <Head eyebrow={`Transfer #${row.id}`} title={String(row.medicine)} description="Simulated stock handover"
       actions={<><a className="btn" href={endpoint + `/transfers/${row.id}/qr`}><QrCode size={16}/>Download QR</a><button className="btn" onClick={() => window.print()}><Printer size={16}/>Print summary</button></>}/>
     <ResearchNotice/>
-    <Panel title="Transfer summary" side={<Badge value={row.state}/>}>
+    <div className="transfer-layout"><Panel title="Transfer summary" variant="inspector" side={<Badge value={row.state}/>}>
       <div className="transfer-route">
         <div><Building2 size={18}/><span><small>Donor</small><strong>{String(row.source)}</strong></span></div>
         <ArrowRight size={18}/>
@@ -199,9 +200,9 @@ function TransferRecord({row,user}: {row: Data; user: User}) {
       <dl className="details">{[['Batch',row.batch_number],['Quantity',`${row.quantity} ${row.unit}`],['Strategy',row.strategy],
         ['Request',`#${row.request_id}`],['Reference',row.ref],['Selection',line.explanation]].map(([name,value]) =>
         <div key={String(name)}><dt>{String(name)}</dt><dd>{String(value ?? '—')}</dd></div>)}</dl>
-      {valid.length > 0 && <div className="toolbar"><strong>Available actions</strong><div className="actions">{valid.map(item => <button key={item} className={`btn ${['reject','cancel','exception'].includes(item) ? 'danger' : 'primary'}`} onClick={() => setAction(item)}>{actionName[item]}</button>)}</div></div>}
+      {valid.length > 0 && <div className="toolbar record-actions"><strong>Next actions</strong><div className="actions">{valid.map(item => <button key={item} className={`btn ${['reject','cancel','exception'].includes(item) ? 'danger' : 'primary'}`} onClick={() => setAction(item)}>{actionName[item]}</button>)}</div></div>}
       {row.state === 'EXCEPTION' && <p className="padded muted">Receipt is on hold while the discrepancy is reviewed. Stock and fulfillment figures retain the dispatch record.</p>}
-    </Panel><TraceTimeline row={row}/>
+    </Panel><TraceTimeline row={row}/></div>
     {action && <Confirm title={`${actionName[action]}?`} text="This action records your identity and updates the simulated transfer timeline." action={actionName[action] ?? action}
       reason={['reject','cancel','exception'].includes(action)} busy={write.isPending} onClose={() => setAction('')}
       onConfirm={notes => write.mutate({path:`/transfers/${row.id}/${action}`,body:{notes}},{onSuccess:() => setAction('')})}/>}
@@ -217,7 +218,7 @@ export function Traceability() {
   const [lookup,setLookup] = useState('')
   const query = useData<Data>(`/transfers/lookup/${encodeURIComponent(lookup)}`,Boolean(lookup))
   return <><Head eyebrow="Governance" title="Traceability Explorer" description="Look up an authorized transfer by its opaque reference."/>
-    <Panel title="Transfer lookup"><form className="toolbar" onSubmit={e => {e.preventDefault();setLookup(ref.trim())}}>
+    <Panel title="Transfer lookup" variant="form" className="editing-panel"><form className="toolbar" onSubmit={e => {e.preventDefault();setLookup(ref.trim())}}>
       <label className="search reference-input"><QrCode size={18}/><input aria-label="Transfer reference" placeholder="Paste transfer reference" minLength={32} maxLength={32} pattern="[a-f0-9]{32}" required value={ref} onChange={e => setRef(e.target.value)}/></label>
       <button className="btn primary"><Search size={17}/>Look up transfer</button></form>
       {lookup ? <DataState query={query}>{row => <div className="prose"><Link className="btn" to={`/transfers/${row.id}`}><Truck size={17}/>Open transfer #{String(row.id)}</Link></div>}</DataState>

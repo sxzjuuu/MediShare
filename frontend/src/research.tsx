@@ -39,7 +39,7 @@ export function Research() {
   }
   return <><Head eyebrow="Research" title="Research Laboratory" description="Reproduce the experiments, compare baselines and inspect the observations behind each result."/>
     <div className="lab-layout">
-      <Panel title="Latest allocation comparison" subtitle="Eligible-demand fulfillment measured on synthetic scenarios">
+      <Panel title="Latest allocation comparison" variant="inspector" subtitle="Eligible-demand fulfillment measured on synthetic scenarios">
         <DataState query={latest}>{data => data.items.length ? <DataState query={result}>{runData =>
           <><Baselines metrics={runData.metrics as Record<string,AllocationMetrics>}/>
             <div className="lab-run"><span>{number(runData.dataset_size)} scenarios · Seed {String(runData.seed)}</span><Link className="btn" to={`/research/${runData.id}`}>Inspect run</Link></div>
@@ -52,7 +52,7 @@ export function Research() {
       </section>)}</Panel>
     </div>
     {error && <div role="alert" className="form-error padded">{error}</div>}
-    <Panel title="Saved experiment runs"><DataState query={query}>{data => <><Table rows={data.items} columns={[
+    <Panel title="Saved experiment runs" variant="register"><DataState query={query}>{data => <><Table rows={data.items} columns={[
       {name:'Experiment',render:r => <RowLink to={`/research/${r.id}`} detail={String(r.dataset)}>{experimentName(r.kind)}</RowLink>},
       {name:'Sample count',render:r => number(r.dataset_size)},{name:'Seed',render:r => String(r.seed)},{name:'Completed',render:r => dateLabel(r.ended_at)}]}/>
       <Paging data={data} onPage={p => filter.set('page',p)}/></>}</DataState></Panel>
@@ -78,7 +78,7 @@ export function Experiment() {
     const kind = row.kind === 'ocr' ? 'OCR' : label(row.kind)
     return <><Head eyebrow={`Experiment #${id}`} title={`${kind} results`} description={`${row.dataset} · ${row.dataset_size} samples · seed ${row.seed}`}
       actions={<><a className="btn" href={endpoint + `/research/experiments/${id}/export?format=csv`}><Download size={16}/>CSV</a><a className="btn primary" href={endpoint + `/research/experiments/${id}/export`}><Download size={16}/>JSON</a></>}/>
-      <Panel title="Measured metrics">{
+      <Panel title="Measured metrics" variant="inspector">{
         row.kind === 'allocation' ? <><Baselines metrics={metrics as Record<string,AllocationMetrics>}/><Table rows={Object.entries(metrics).map(([id,group]) => ({id,...group as Data}))} columns={[
           {name:'Strategy',render:r => String(r.id)},{name:'Fulfillment',render:r => `${r.fulfillment_pct}%`},{name:'Allocated',render:r => number(r.allocated)},
           {name:'Eligible demand',render:r => number(r.eligible_demand)},{name:'Violations',render:r => number(r.eligibility_violations)},
@@ -86,7 +86,7 @@ export function Experiment() {
         : <dl className="details">{Object.entries(metrics).map(([name,value]) => <div key={name}><dt>{label(name)}</dt><dd>{format(value)}</dd></div>)}</dl>}</Panel>
       <Panel title="Methodology and limitations"><div className="prose"><p>{experiments.find(item => item.kind === row.kind)?.method}</p><p>{String(row.limitations)}</p></div>
         <details className="disclosure"><summary>Run configuration</summary><pre>{JSON.stringify(row.configuration,null,2)}</pre></details></Panel>
-      <Panel title="Raw observations" subtitle={`${raw.length} observations · expand long fields to inspect their full value`}><Table rows={raw} columns={names.map(name => ({name:label(name),render:r => <RawCell value={r[name]}/>}))}/></Panel>
+      <Panel title="Raw observations" variant="register" subtitle={`${raw.length} observations · expand long fields to inspect their full value`}><Table rows={raw} columns={names.map(name => ({name:label(name),render:r => <RawCell value={r[name]}/>}))}/></Panel>
     </>
   }}</DataState></>
 }

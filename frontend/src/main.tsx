@@ -13,7 +13,7 @@ import { Dashboard } from './dashboard'
 import { BatchDetail, BatchEntry, Expiry, Inventory, Scanner, Verification, VerificationQueue } from './inventory'
 import { Allocations, RequestDetail, RequestEditor, Requests, Traceability, TransferDetail, Transfers } from './distribution'
 import { Audit, Notifications, OrganizationDetail, Organizations, Policy, Reports, UsersPage } from './governance'
-import { HandoverMap, projectTitle } from './identity'
+import { HandoverWorkflow, projectTitle } from './identity'
 import './style.css'
 
 const Research = lazy(() => import('./research').then(module => ({ default: module.Research })))
@@ -63,19 +63,27 @@ function Login() {
     }
   }
   return <div className="login"><header className="login-top"><Brand/><span>KGiSL Institute of Technology</span></header>
-    <main className="login-main"><div className="login-layout"><div className="login-intro"><h1>Medicine Redistribution <span>&amp; Expiry Prevention</span></h1><p>A research workspace for reviewing medicine evidence and coordinating simulated handovers.</p></div>
-    <form className="login-form" onSubmit={handleSubmit(signIn)} noValidate><h2>Sign in to MediShare</h2><p className="subtitle">Use your organization or reviewer account.</p>
-      <label className="field"><span>Email</span><input type="email" autoComplete="username" {...register('email', {required: 'Enter your email.',
-        validate: value => emailAddress.safeParse(value).success || 'Enter a valid email address.'})}/>{errors.email && <small role="alert">{errors.email.message}</small>}</label>
-      <label className="field"><span>Password</span><input type="password" autoComplete="current-password" {...register('password', {required: 'Enter your password.'})}/>{errors.password && <small role="alert">{errors.password.message}</small>}</label>
+    <main className="login-main"><div className="login-layout">
+    <form className="login-form" onSubmit={handleSubmit(signIn)} noValidate><div><p className="section-label">Medicine redistribution</p><h1>Sign in to MediShare</h1><p className="subtitle">Enter your organization or reviewer credentials.</p></div>
+      <label className="field"><span>Email</span><input type="email" autoComplete="username" aria-invalid={!!errors.email}
+        aria-describedby={errors.email ? 'email-error' : undefined} {...register('email', {required: 'Enter your email.',
+        validate: value => emailAddress.safeParse(value).success || 'Enter a valid email address.'})}/>{errors.email && <small id="email-error" role="alert">{errors.email.message}</small>}</label>
+      <label className="field"><span>Password</span><input type="password" autoComplete="current-password" aria-invalid={!!errors.password}
+        aria-describedby={errors.password ? 'password-error' : undefined} {...register('password', {required: 'Enter your password.'})}/>{errors.password && <small id="password-error" role="alert">{errors.password.message}</small>}</label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="btn primary login-submit" disabled={isSubmitting}>Sign in <ArrowRight size={17}/></button>
-      {config.data?.demo && <div className="demo-logins"><p>Fill demo credentials</p><div>{['Admin', 'Donor', 'Recipient', 'Verifier'].map(role => <button type="button" aria-pressed={selectedRole === role} className="btn" key={role} onClick={() => {
+      <button className="btn primary login-submit" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'} <ArrowRight size={17}/></button>
+    </form>
+    <aside className="login-context"><ResearchNotice/>
+      {config.data?.demo && <section className="demo-logins" aria-labelledby="demo-heading"><h2 id="demo-heading">Demo access</h2><p>Choose a role to fill in the form.</p><div>{([
+        ['Admin','Manage operations and policy',Settings], ['Donor','Register stock and evidence',Boxes],
+        ['Recipient','Request and receive stock',Truck], ['Verifier','Review eligibility and approvals',ClipboardCheck],
+      ] as const).map(([role, description, RoleIcon]) => {
+        return <button type="button" aria-pressed={selectedRole === role} key={role} aria-label={role} onClick={() => {
         setSelectedRole(role)
         setValue('email', role.toLowerCase() + '@medishare.test', {shouldValidate: true})
         setValue('password', 'MediShareDemo!2026', {shouldValidate: true})
-      }}>{role}</button>)}</div></div>}
-    </form><HandoverMap/></div></main>
+      }}><RoleIcon size={16}/><span><strong>{role}</strong><small>{description}</small></span><ArrowRight size={14}/></button>})}</div></section>}
+    </aside></div></main>
     <footer className="login-footer"><span><i className="status-dot"/>{config.data?.demo ? 'Synthetic data · Simulated transfers' : 'Research prototype · Simulated transfers'}</span><span>Department of Computer Science and Engineering</span></footer>
   </div>
 }
@@ -100,6 +108,12 @@ function Shell({user}: {user: User}) {
   useEffect(() => {
     if (open) closeNavigationButton.current?.focus()
   }, [open])
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 951px)')
+    const dismissOnDesktop = () => { if (desktop.matches) setOpen(false) }
+    desktop.addEventListener('change', dismissOnDesktop)
+    return () => desktop.removeEventListener('change', dismissOnDesktop)
+  }, [])
   function closeNavigation() {
     setOpen(false)
     requestAnimationFrame(() => navigationButton.current?.focus())
@@ -123,7 +137,7 @@ function Shell({user}: {user: User}) {
       <nav aria-label="Main navigation">{groups.map(group => <div className="nav-group" key={group.title}><p>{group.title}</p>{group.items.map(item =>
         <NavLink key={item.to} to={item.to} end={item.to === '/'} onClick={() => setOpen(false)}><item.icon size={17}/><span>{item.name}</span></NavLink>
       )}</div>)}</nav><div className="side-footer"><span className="status-dot"/>{config.data?.demo ? 'Synthetic workspace' : 'Research workspace'}</div></aside>
-    <div className="app-body" inert={open}><header className="topbar"><div className="breadcrumbs"><button ref={navigationButton} className="icon-btn mobile" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={20}/></button><span>{match?.group ?? 'Workspace'}</span><span className="crumb-slash">/</span><strong>{match?.name ?? (current.pathname === '/notifications' ? 'Notifications' : current.pathname === '/account' ? 'Account' : 'Page')}</strong></div>
+    <div className="app-body" inert={open}><header className="topbar"><nav className="breadcrumbs" aria-label="Breadcrumb"><button ref={navigationButton} className="icon-btn mobile" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={20}/></button><span>{match?.group ?? 'Workspace'}</span><span className="crumb-slash" aria-hidden="true">/</span>{match && current.pathname !== match.to ? <Link to={match.to}>{match.name}</Link> : <strong aria-current="page">{match?.name ?? (current.pathname === '/notifications' ? 'Notifications' : current.pathname === '/account' ? 'Account' : 'Page')}</strong>}</nav>
       <div className="top-actions" onKeyDown={event => {if (event.key === 'Escape') {setNotices(false);setAccount(false)}}}><button type="button" className="icon-btn bell" aria-expanded={notices}
         aria-label={`Notifications, ${notifications.data?.unread ?? 0} unread`} onClick={() => {setNotices(!notices);setAccount(false)}}><Bell size={19}/>{Boolean(notifications.data?.unread) && <i/>}</button>
         {notices && <div className="account-menu notice-menu" onKeyDown={event => {if (event.key === 'Escape') setNotices(false)}}>
@@ -135,13 +149,13 @@ function Shell({user}: {user: User}) {
         </div>}
         <button className="account-button" aria-label={`Account menu for ${user.name}`} aria-expanded={account} onClick={() => {setAccount(!account);setNotices(false)}}><span className="avatar">{user.name.split(' ').map(part => part[0]).slice(0, 2).join('')}</span><span className="account-name"><strong>{user.name}</strong><small>{label(user.role)}</small></span><ChevronDown size={13}/></button>
         {account && <div className="account-menu"><Link to="/account" onClick={() => setAccount(false)}><Settings size={16}/>Account</Link><button onClick={() => void signOut()}><LogOut size={16}/>Sign out</button>{error && <small role="alert">{error}</small>}</div>}
-      </div></header><main id="workspace" className="workspace"><Outlet/></main></div>
+      </div></header><main id="workspace" tabIndex={-1} className="workspace"><Outlet/></main></div>
   </div>
 }
 
 function About({user, account = false}: {user: User; account?: boolean}) {
   return account ? <><Head eyebrow="System" title="Account" description="Your current workspace access."/><Panel title="Account details"><dl className="details"><div><dt>Name</dt><dd>{user.name}</dd></div><div><dt>Email</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>{label(user.role)}</dd></div><div><dt>Organization</dt><dd>{user.organization ?? 'Independent staff'}</dd></div></dl></Panel></>
-    : <><Head eyebrow="System" title="About MediShare" description={projectTitle}/><ResearchNotice/><HandoverMap/><Panel title="Project team" subtitle="KGiSL Institute of Technology · Computer Science and Engineering"><div className="prose"><p>Guide · Jaya Pratibha R</p><p>Sanjayganesh S, Sibi M, Saajahan A T and Vikranth S</p></div></Panel></>
+    : <><Head eyebrow="System" title="About MediShare" description={projectTitle}/><ResearchNotice/><div className="work-grid"><HandoverWorkflow/><Panel title="Project team" subtitle="KGiSL Institute of Technology · Computer Science and Engineering"><div className="prose"><p>Guide · Jaya Pratibha R</p><p>Sanjayganesh S, Sibi M, Saajahan A T and Vikranth S</p></div></Panel></div></>
 }
 
 function App() {
